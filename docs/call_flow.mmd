@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  actor Caller as C++调用点
+  participant FTable as FunctionPatchTable
+  participant Native as Native函数
+  participant Wrapper as wrapper_N(asm)
+  participant Adapter as AdapterEntry(asm)
+  participant Runtime as Runtime::AdapterDispatch
+  participant VM as Interpreter::ExecVm
+
+  Caller->>FTable: GetCurrent(func_id)
+  alt 未 patch（走原生）
+    FTable-->>Caller: native函数地址
+    Caller->>Native: 直接调用(a,b,...)
+    Native-->>Caller: 返回结果
+  else 已 patch 到 VM
+    FTable-->>Caller: wrapper_N地址
+    Caller->>Wrapper: 调用(a,b,...)
+    Wrapper->>Adapter: mov x12, wrapper_id then br AdapterEntry
+    Adapter->>Runtime: 传入AdapterFrame(寄存器快照+wrapper_id)
+    Runtime->>VM: ExecVm(func_id, args)
+    VM-->>Runtime: VmFrame(ret)
+    Runtime-->>Adapter: 回填ret_x/ret_v/ret_x8
+    Adapter-->>Caller: ret（按ABI恢复返回寄存器）
+  end

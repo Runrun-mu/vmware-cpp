@@ -1,0 +1,14 @@
+{
+  "patches": [
+    {
+      "target_func_id": 7,
+      "vm_func_id": 100,
+      "frame_size": 0,
+      "flags": 0,
+      "call_conv": "aapcs64",
+      "arg_layout": ["i64", "i64"],
+      "ret_layout": "i64",
+      "this_adjust": 0
+    }
+  ]
+}
